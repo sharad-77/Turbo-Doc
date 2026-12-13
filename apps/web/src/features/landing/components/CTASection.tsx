@@ -12,8 +12,7 @@ export const CTASection = () => {
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="relative overflow-hidden rounded-3xl p-10 sm:p-14 lg:p-20"
-          style={{ backgroundColor: 'oklch(.488 .243 264.376)' }}
+          className="relative overflow-hidden rounded-3xl p-10 sm:p-14 lg:p-20 bg-primary text-primary-foreground shadow-2xl shadow-primary/20"
         >
           {/* Animated glow orbs */}
           <motion.div

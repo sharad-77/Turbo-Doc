@@ -23,23 +23,26 @@ export function SettingsView() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background p-8 flex items-center justify-center">
-        <Loader2 className="w-12 h-12 animate-spin text-muted-foreground" />
+      <div className="flex items-center justify-center py-24">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background p-8">
-      <div className="max-w-5xl mx-auto space-y-8">
-        {/* Header */}
-        <div>
-          <h1 className="text-3xl font-space-grotesk font-bold mb-2">Settings</h1>
-          <p className="text-muted-foreground">Manage your account settings and preferences</p>
-        </div>
+    <div className="max-w-5xl mx-auto space-y-8">
+      {/* Header */}
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-space-grotesk font-bold tracking-tight mb-1.5">
+          Account Settings
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Manage your credentials, security preferences, and account protection.
+        </p>
+      </div>
 
-        {/* Change Email */}
-        <Card className="modern-card">
+      {/* Change Email */}
+      <Card className="rounded-2xl border-border/70 shadow-xs">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Mail className="w-5 h-5" />
@@ -70,7 +73,7 @@ export function SettingsView() {
                   required
                 />
               </div>
-              <Button type="submit" variant="hero" disabled={isUpdatingEmail}>
+              <Button type="submit" className="h-10" disabled={isUpdatingEmail}>
                 {isUpdatingEmail ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -163,7 +166,7 @@ export function SettingsView() {
                     required
                   />
                 </div>
-                <Button type="submit" variant="hero" disabled={isChangingPassword}>
+                <Button type="submit" className="h-10" disabled={isChangingPassword}>
                   {isChangingPassword ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -182,26 +185,27 @@ export function SettingsView() {
         </Card>
 
         {/* Data & Privacy */}
-        <Card className="modern-card">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Shield className="w-5 h-5" />
+        <Card className="rounded-2xl border-border/70 shadow-xs">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-space-grotesk font-semibold flex items-center gap-2">
+              <Shield className="w-4 h-4 text-primary" />
               Data & Privacy
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Button variant="outline" className="w-full justify-start" disabled>
-              <Download className="w-4 h-4 mr-2" />
-              Download My Data
-            </Button>
-            <Button variant="destructive" className="w-full justify-start" disabled>
-              <Trash2 className="w-4 h-4 mr-2" />
-              Delete Account
-            </Button>
-            <p className="text-sm text-muted-foreground">These features are coming soon.</p>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Button variant="outline" className="justify-start h-10 rounded-xl flex-1" disabled>
+                <Download className="w-4 h-4 mr-2 text-muted-foreground" />
+                Download My Data
+              </Button>
+              <Button variant="destructive" className="justify-start h-10 rounded-xl flex-1" disabled>
+                <Trash2 className="w-4 h-4 mr-2" />
+                Delete Account
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">Self-service data export and automated deletion workflows are currently in preview.</p>
           </CardContent>
         </Card>
       </div>
-    </div>
   );
 }

@@ -26,27 +26,25 @@ export function PaymentsView() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-12 h-12 animate-spin text-muted-foreground" />
+      <div className="flex items-center justify-center py-24">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <main className="pt-24 pb-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header */}
-          <div className="text-center mb-12">
-            <h1 className="text-4xl sm:text-5xl font-space-grotesk font-bold mb-6 gradient-text">
-              Billing & Payments
-            </h1>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Manage your subscription, payment methods, and billing history.
-            </p>
-          </div>
+    <div className="max-w-7xl mx-auto space-y-8">
+      {/* Header */}
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-space-grotesk font-bold tracking-tight mb-1.5">
+          Billing & Payments
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Manage your subscription tier, billing cycles, and payment settings.
+        </p>
+      </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
             {/* Current Plan & Upgrade */}
             <div className="lg:col-span-2 space-y-8">
               {/* Current Subscription */}
@@ -131,7 +129,7 @@ export function PaymentsView() {
                           className={`relative p-6 rounded-2xl border-2 transition-all cursor-pointer ${
                             selectedPlanId === plan.id
                               ? 'border-primary bg-primary/5'
-                              : 'border-card-border hover:border-primary/30'
+                              : 'border-border/70 hover:border-primary/40'
                           }`}
                           onClick={() => actions.setSelectedPlanId(plan.id)}
                         >
@@ -311,7 +309,5 @@ export function PaymentsView() {
             </div>
           </div>
         </div>
-      </main>
-    </div>
   );
 }

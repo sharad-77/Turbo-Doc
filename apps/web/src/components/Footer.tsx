@@ -1,3 +1,4 @@
+import { BrandLogo } from '@/components/common/BrandLogo';
 import { motion } from 'framer-motion';
 import { CreditCard, FileText, Mail, Shield, XCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -46,11 +47,8 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand Section */}
           <div className="lg:col-span-1">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                <FileText className="w-5 h-5 text-primary-foreground" />
-              </div>
-              <span className="text-lg font-space-grotesk font-semibold">TurboDoc</span>
+            <div className="mb-4">
+              <BrandLogo size="default" href="/" />
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
               Convert, compress, and transform your documents with ease. Fast, secure, and reliable

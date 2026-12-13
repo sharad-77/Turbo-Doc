@@ -1,33 +1,33 @@
-﻿import { Slot } from '@radix-ui/react-slot';
+import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
 
 import { cn } from '../../lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-[transform,background-color,border-color,box-shadow,opacity] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer active:scale-[0.97]',
   {
     variants: {
       variant: {
         default:
-          'bg-primary text-primary-foreground hover:bg-primary-hover rounded-2xl shadow-soft hover:shadow-soft-lg hover:scale-105',
+          'bg-primary text-primary-foreground hover:bg-primary/90 shadow-soft active:scale-[0.97]',
         destructive:
-          'bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-2xl shadow-soft hover:scale-105',
+          'bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-soft active:scale-[0.97]',
         outline:
-          'border border-card-border bg-background hover:bg-secondary-hover hover:text-secondary-foreground rounded-2xl shadow-soft hover:scale-105',
+          'border border-input bg-background hover:bg-accent hover:text-accent-foreground shadow-xs active:scale-[0.97]',
         secondary:
-          'bg-secondary text-secondary-foreground hover:bg-secondary-hover rounded-2xl shadow-soft hover:scale-105',
-        ghost: 'hover:bg-accent hover:text-accent-foreground rounded-2xl hover:scale-105',
+          'bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-xs active:scale-[0.97]',
+        ghost: 'hover:bg-accent hover:text-accent-foreground active:scale-[0.97]',
         link: 'text-primary underline-offset-4 hover:underline cursor-pointer',
-        hero: 'bg-primary text-primary-foreground hover:bg-primary-hover rounded-2xl shadow-soft-lg hover:shadow-xl transform hover:-translate-y-0.5 hover:scale-105',
-        cta: 'bg-primary text-primary-foreground hover:bg-primary-hover rounded-2xl shadow-soft-lg font-semibold hover:scale-105',
+        hero: 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-soft-lg hover:shadow-xl active:scale-[0.97]',
+        cta: 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-soft-lg font-semibold active:scale-[0.97]',
       },
       size: {
-        default: 'h-12 px-8',
-        sm: 'h-9 px-5 text-xs',
-        lg: 'h-14 px-8 text-base',
-        xl: 'h-16 px-10 text-lg',
-        icon: 'h-12 w-12',
+        default: 'h-10 px-5 text-sm rounded-xl',
+        sm: 'h-9 px-3.5 text-xs rounded-lg',
+        lg: 'h-12 px-7 text-base rounded-2xl',
+        xl: 'h-14 px-8 text-lg rounded-2xl',
+        icon: 'h-9 w-9 rounded-lg',
       },
     },
     defaultVariants: {

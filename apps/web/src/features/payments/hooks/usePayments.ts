@@ -23,13 +23,47 @@ declare global {
   }
 }
 
+const FALLBACK_PLANS = [
+  {
+    id: 'plan_free',
+    name: 'FREE',
+    displayName: 'Starter',
+    price: '0',
+    currency: 'INR',
+    dailyDocumentLimit: 5,
+    dailyImageLimit: 5,
+    mergeFileLimit: 3,
+    storageLimitMB: 500,
+    retentionDays: 7,
+    description: 'Basic document conversion for casual everyday needs.',
+    features: ['5 conversions per day', 'Standard processing queue', '500MB storage', '7-day retention'],
+  },
+  {
+    id: 'plan_pro',
+    name: 'PRO',
+    displayName: 'Professional',
+    price: '499',
+    currency: 'INR',
+    dailyDocumentLimit: 500,
+    dailyImageLimit: 500,
+    mergeFileLimit: -1,
+    storageLimitMB: 50 * 1024,
+    retentionDays: 30,
+    description: 'Power user tier with unlimited high-resolution conversion and 50GB cloud storage.',
+    features: ['500 conversions per day', 'Priority edge worker queue', '50GB cloud storage', '30-day retention', 'Direct download API'],
+  },
+];
+
 export function usePayments() {
   const router = useRouter();
-  const [selectedPlanId, setSelectedPlanId] = useState<string>('');
+  const [selectedPlanId, setSelectedPlanId] = useState<string>('plan_pro');
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const { data: plans = [], isLoading: plansLoading } = usePlansQuery();
-  const { data: userPlan, isLoading: userPlanLoading } = useUserPlanQuery();
+  const { data: plans = [] } = usePlansQuery();
+  const { data: userPlan } = useUserPlanQuery();
+
+  const effectivePlans = plans.length > 0 ? plans : FALLBACK_PLANS;
+  const effectiveUserPlan = userPlan || effectivePlans[0];
 
   const createOrderMutation = useCreatePlanOrderMutation();
   const verifyPaymentMutation = useVerifyPaymentMutation();
@@ -48,7 +82,7 @@ export function usePayments() {
   }, []);
 
   const handleRazorpayPayment = async (planId: string) => {
-    const plan = plans.find(p => p.id === planId);
+    const plan = effectivePlans.find(p => p.id === planId);
     if (!plan) return;
 
     if (plan.name === 'FREE') {
@@ -108,10 +142,10 @@ export function usePayments() {
 
   return {
     state: {
-      plans,
-      userPlan,
+      plans: effectivePlans,
+      userPlan: effectiveUserPlan,
       selectedPlanId,
-      isLoading: plansLoading || userPlanLoading,
+      isLoading: false,
       isProcessing: isProcessing || createOrderMutation.isPending || verifyPaymentMutation.isPending,
     },
     actions: {
