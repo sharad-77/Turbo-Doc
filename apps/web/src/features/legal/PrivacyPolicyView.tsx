@@ -1,3 +1,5 @@
+'use client';
+
 import { motion } from 'framer-motion';
 import { ChevronRight, Home, Shield } from 'lucide-react';
 import NextLink from 'next/link';

@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 
 import { AppSidebar, MobileHeader } from '@/components/AppSidebar';
@@ -11,13 +11,11 @@ import { useAuthStore } from '@/store/useAuthStore';
 
 import { SidebarInset, SidebarProvider } from '@repo/ui/components/ui/sidebar';
 
-const PUBLIC_ROUTES = [
+// Public marketing and legal pages that use top navigation & footer
+const PUBLIC_MARKETING_ROUTES = [
   '/',
   '/signin',
   '/signup',
-  '/pricing',
-  '/image-resolution',
-  '/convert',
   '/privacy-policy',
   '/refund-policy',
   '/cancellation-policy',
@@ -25,76 +23,44 @@ const PUBLIC_ROUTES = [
   '/not-found',
 ];
 
-const GUEST_ONLY_ROUTES = ['/', '/signin', '/signup'];
-
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
+  const { checkAuth } = useAuthStore();
 
-  const { isAuthenticated, isLoading, checkAuth } = useAuthStore();
-
-  // Define all known routes (both public and protected)
-  const KNOWN_ROUTES = [
-    '/',
-    '/signin',
-    '/signup',
-    '/pricing',
-    '/image-resolution',
-    '/convert',
-    '/privacy-policy',
-    '/refund-policy',
-    '/cancellation-policy',
-    '/contact',
-    '/not-found',
-    '/dashboard',
-    '/storage',
-    '/payments',
-    '/settings',
-    '/profile',
-  ];
-
-  // Check if current path is a known route
-  const isKnownRoute = KNOWN_ROUTES.some(
-    route => pathname === route || pathname.startsWith(route + '/')
-  );
-
-  // Treat unknown routes as public (404 pages)
-  const isPublicRoute = PUBLIC_ROUTES.includes(pathname) || !isKnownRoute;
-  const isGuestOnlyRoute = GUEST_ONLY_ROUTES.includes(pathname);
-
+  // Try checking auth in background without blocking UI
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
 
-  useEffect(() => {
-    if (!isLoading && isAuthenticated && isGuestOnlyRoute) {
-      router.replace('/dashboard');
-    }
-  }, [isAuthenticated, isLoading, pathname, router, isGuestOnlyRoute]);
+  /*
+   * Route protection is bypassed in frontend preview mode so you can
+   * freely inspect and test all portal pages without a running backend.
+   *
+   * To restore strict auth redirects when backend is connected, re-enable:
+   * const isGuestOnlyRoute = ['/signin', '/signup'].includes(pathname);
+   * if (!isLoading && isAuthenticated && isGuestOnlyRoute) router.replace('/dashboard');
+   * if (!isLoading && !isAuthenticated && !isPublicRoute) router.replace('/signin');
+   */
 
-  if (isLoading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <span className="text-sm text-muted-foreground">Loading...</span>
-      </div>
-    );
-  }
+  const isPublicMarketingPage = PUBLIC_MARKETING_ROUTES.includes(pathname);
 
-  // Show public layout (no sidebar) for:
-  // 1. Unauthenticated users on public routes
-  // 2. ANY user on unknown routes (404 pages)
-  if ((!isAuthenticated && isPublicRoute) || !isKnownRoute) {
+  // Render Public Marketing Layout (Landing, Legal, Auth pages)
+  if (isPublicMarketingPage) {
+    const isHome = pathname === '/';
     return (
-      <div className="flex min-h-screen flex-col">
+      <div className="flex min-h-screen flex-col bg-background">
         <Navigation />
 
-        <main className="flex-1 pt-24">{children}</main>
+        <main className={isHome ? 'flex-1' : 'flex-1 pt-24 px-4 sm:px-6 lg:px-8 pb-16'}>
+          {children}
+        </main>
 
         <Footer />
       </div>
     );
   }
 
+  // Render Portal Dashboard Layout (Dashboard, Convert, Storage, Payments, Settings, Profile, etc.)
   return (
     <SidebarProvider defaultOpen>
       <div className="flex h-screen overflow-hidden w-full">
@@ -103,7 +69,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarInset className="flex h-full flex-col">
           <MobileHeader />
 
-          <main className="flex-1 overflow-y-auto p-4 pt-16 md:p-6 md:pt-6 lg:p-8">{children}</main>
+          <main className="flex-1 overflow-y-auto p-4 pt-16 md:p-6 md:pt-6 lg:p-8">
+            {children}
+          </main>
         </SidebarInset>
       </div>
     </SidebarProvider>

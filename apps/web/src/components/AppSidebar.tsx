@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandLogo } from '@/components/common/BrandLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useAuthStore } from '@/store/useAuthStore';
 import { Button } from '@repo/ui/components/ui/button';
@@ -43,12 +44,7 @@ const menuItems = [
 export function MobileHeader() {
   return (
     <header className="md:hidden fixed top-0 left-0 right-0 z-30 flex h-14 w-full items-center justify-between border-b border-border bg-background/80 px-4 backdrop-blur-lg">
-      <div className="flex items-center gap-2">
-        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary">
-          <FileText className="h-4 w-4 text-primary-foreground" />
-        </div>
-        <span className="font-space-grotesk text-sm font-semibold">TurboDoc</span>
-      </div>
+      <BrandLogo size="sm" href="/dashboard" />
       <SidebarTrigger className="h-9 w-9" />
     </header>
   );
@@ -81,14 +77,7 @@ export function AppSidebar() {
         `}
       >
         <SidebarHeader className="border-b border-border p-3 lg:p-4">
-          <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary lg:h-8 lg:w-8">
-              <FileText className="h-4 w-4 text-primary-foreground lg:h-5 lg:w-5" />
-            </div>
-            <span className="truncate font-space-grotesk text-sm font-semibold lg:text-base">
-              TurboDoc
-            </span>
-          </div>
+          <BrandLogo size="default" href="/dashboard" />
         </SidebarHeader>
 
         <SidebarContent className="p-2 lg:p-3">

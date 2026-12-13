@@ -14,8 +14,8 @@ export function PricingView() {
   const { billingCycle, staticPlans, comparisonData } = state;
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/5 via-background to-background py-20 px-4">
-      <div className="max-w-7xl mx-auto">
+    <div className="max-w-7xl mx-auto space-y-12">
+      <div>
         {/* Header Section */}
         <div className="text-center space-y-4 mb-12">
           <Badge

@@ -16,8 +16,8 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: 'Turbo Doc',
-  description: 'Well Come to Turbo-Doc',
+  title: 'TurboDoc - Document Processing & Conversion',
+  description: 'Fast, secure, and modern document processing and conversion platform.',
 };
 
 export default function RootLayout({
