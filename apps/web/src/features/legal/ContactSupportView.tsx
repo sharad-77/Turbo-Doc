@@ -44,7 +44,10 @@ export function ContactSupportView() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <a href={`mailto:${APP_CONFIG.SUPPORT_EMAIL}`} className="text-primary hover:underline">
+                <a
+                  href={`mailto:${APP_CONFIG.SUPPORT_EMAIL}`}
+                  className="text-primary hover:underline"
+                >
                   {APP_CONFIG.SUPPORT_EMAIL}
                 </a>
                 <p className="text-sm text-muted-foreground mt-2">
@@ -62,7 +65,9 @@ export function ContactSupportView() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm">{APP_CONFIG.SUPPORT_HOURS.WEEKDAYS}</p>
-                <p className="text-sm text-muted-foreground mt-1">{APP_CONFIG.SUPPORT_HOURS.WEEKENDS}</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {APP_CONFIG.SUPPORT_HOURS.WEEKENDS}
+                </p>
               </CardContent>
             </Card>
 

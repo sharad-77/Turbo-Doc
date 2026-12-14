@@ -66,10 +66,14 @@ function ImageItemRow({
             <span className="text-xs text-muted-foreground">Queued for processing</span>
           )}
           {currentStatus === 'completed' && processedFileKey && (
-            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Ready to download</span>
+            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+              Ready to download
+            </span>
           )}
           {currentStatus === 'failed' && (
-            <span className="text-xs text-rose-600 dark:text-rose-400 font-medium">Processing failed</span>
+            <span className="text-xs text-rose-600 dark:text-rose-400 font-medium">
+              Processing failed
+            </span>
           )}
         </div>
       </div>
@@ -116,7 +120,9 @@ export function ImageResolutionView() {
         <div className="lg:col-span-2 space-y-6">
           <Card className="rounded-2xl border-border/70 shadow-xs">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-space-grotesk font-semibold">Upload Image</CardTitle>
+              <CardTitle className="text-base font-space-grotesk font-semibold">
+                Upload Image
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div
@@ -127,7 +133,9 @@ export function ImageResolutionView() {
                   <Upload className="w-7 h-7" />
                 </div>
                 <h3 className="text-base font-semibold mb-1">Drop your image here</h3>
-                <p className="text-xs text-muted-foreground mb-4">Or click to browse from your device</p>
+                <p className="text-xs text-muted-foreground mb-4">
+                  Or click to browse from your device
+                </p>
                 <Button variant="outline" size="sm" type="button">
                   Choose Image
                 </Button>
@@ -149,7 +157,9 @@ export function ImageResolutionView() {
           {selectedImage && (
             <Card className="rounded-2xl border-border/70 shadow-xs">
               <CardHeader className="pb-3">
-                <CardTitle className="text-base font-space-grotesk font-semibold">Selected Image</CardTitle>
+                <CardTitle className="text-base font-space-grotesk font-semibold">
+                  Selected Image
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <ImageItemRow
@@ -167,16 +177,18 @@ export function ImageResolutionView() {
         <div className="space-y-6">
           <Card className="rounded-2xl border-border/70 shadow-xs">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-space-grotesk font-semibold">Image Settings</CardTitle>
+              <CardTitle className="text-base font-space-grotesk font-semibold">
+                Image Settings
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
               <div>
-                <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Operation Mode</label>
+                <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
+                  Operation Mode
+                </label>
                 <Select
                   value={operationMode}
-                  onValueChange={value =>
-                    actions.setOperationMode(value as typeof operationMode)
-                  }
+                  onValueChange={value => actions.setOperationMode(value as typeof operationMode)}
                 >
                   <SelectTrigger className="h-10 rounded-xl">
                     <SelectValue />
@@ -191,12 +203,12 @@ export function ImageResolutionView() {
 
               {operationMode === 'convert' && (
                 <div>
-                  <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Convert to Format</label>
+                  <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
+                    Convert to Format
+                  </label>
                   <Select
                     value={outputFormat}
-                    onValueChange={value =>
-                      actions.setOutputFormat(value as typeof outputFormat)
-                    }
+                    onValueChange={value => actions.setOutputFormat(value as typeof outputFormat)}
                   >
                     <SelectTrigger className="h-10 rounded-xl">
                       <SelectValue />
@@ -215,7 +227,8 @@ export function ImageResolutionView() {
               {operationMode === 'resize' && (
                 <div>
                   <label className="text-xs font-medium text-muted-foreground mb-2.5 block">
-                    Target Scale: <span className="text-foreground font-semibold">{resolution[0]}%</span>
+                    Target Scale:{' '}
+                    <span className="text-foreground font-semibold">{resolution[0]}%</span>
                   </label>
                   <Slider
                     value={resolution}
@@ -236,7 +249,8 @@ export function ImageResolutionView() {
               {operationMode === 'compress' && (
                 <div>
                   <label className="text-xs font-medium text-muted-foreground mb-2.5 block">
-                    Quality Level: <span className="text-foreground font-semibold">{compressionQuality[0]}%</span>
+                    Quality Level:{' '}
+                    <span className="text-foreground font-semibold">{compressionQuality[0]}%</span>
                   </label>
                   <Slider
                     value={compressionQuality}

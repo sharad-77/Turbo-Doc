@@ -1,4 +1,16 @@
-﻿packages:
+allowBuilds:
+  esbuild: true
+  msgpackr-extract: false
+  sharp: true
+  unrs-resolver: true
+minimumReleaseAgeExclude:
+  - prettier@3.10.3
+overrides:
+  '@types/react': '19.2.2'
+  '@types/react-dom': '19.2.2'
+
+packages:
   - 'apps/*'
+  - '!apps/api'
   - 'packages/**'
   - 'packages/config/*'

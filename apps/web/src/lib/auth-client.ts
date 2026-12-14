@@ -28,13 +28,14 @@ export const forgetPassword = async ({
   email: string;
   redirectTo?: string;
 }) => {
-  return (authClient as unknown as {
-    forgetPassword: (opts: {
-      email: string;
-      redirectTo?: string;
-    }) => Promise<{ data?: unknown; error?: { message?: string } }>;
-  }).forgetPassword({ email, redirectTo });
+  return (
+    authClient as unknown as {
+      forgetPassword: (opts: {
+        email: string;
+        redirectTo?: string;
+      }) => Promise<{ data?: unknown; error?: { message?: string } }>;
+    }
+  ).forgetPassword({ email, redirectTo });
 };
 
 export const { signIn, signUp, useSession, signOut, getSession } = authClient;
-

@@ -5,8 +5,8 @@
 Transform your documents and images with ease. Built with modern web technologies for speed, reliability, and scale.
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)]()
-[![Node](https://img.shields.io/badge/node-%3E%3D18-green.svg)]()
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](<>)
+[![Node](https://img.shields.io/badge/node-%3E%3D18-green.svg)](<>)
 
 ## 🌐 Live Demo
 
@@ -83,7 +83,7 @@ Turbo-Doc is a full-stack document and image conversion platform built with a mo
 - **[Sonner](https://sonner.emilkowal.ski/)** - Toast notifications
 - **[Zod](https://zod.dev/)** - Schema validation
 
-### Backend (`apps/api`)
+### Legacy backend (`apps/api`)
 
 - **[Node.js](https://nodejs.org/)** - JavaScript runtime
 - **[Express.js](https://expressjs.com/)** - Web framework
@@ -92,11 +92,10 @@ Turbo-Doc is a full-stack document and image conversion platform built with a mo
 - **[tsx](https://github.com/privatenumber/tsx)** - TypeScript execution
 - **[tsup](https://tsup.egoist.dev/)** - TypeScript bundler
 
-### Database & ORM
+### Database
 
 - **[PostgreSQL](https://www.postgresql.org/)** - Relational database
-- **[Prisma](https://www.prisma.io/)** - Next-generation ORM
-- **[Prisma Adapter (pg)](https://www.prisma.io/docs/orm/overview/databases/postgresql)** - PostgreSQL adapter
+- **[node-postgres](https://node-postgres.com/)** - Connection pooling and parameterized SQL for API V2
 
 ### Authentication
 
@@ -132,7 +131,8 @@ Turbo-Doc is a full-stack document and image conversion platform built with a mo
 ```
 Turbo-Doc/
 ├── apps/
-│   ├── api/                    # Express.js backend API
+│   ├── v2/                     # Active HTTP API and auth schema SQL
+│   ├── api/                    # Legacy Express API, excluded from the workspace
 │   │   ├── src/
 │   │   │   ├── controllers/   # Route controllers
 │   │   │   ├── middleware/    # Auth, limits, storage checks
@@ -153,11 +153,8 @@ Turbo-Doc/
 │       └── package.json
 │
 ├── packages/
-│   ├── auth/                  # Better Auth configuration
-│   ├── database/              # Prisma schema & client
-│   │   └── prisma/
-│   │       ├── schema.prisma # Database model
-│   │       └── seed.ts       # Seed script
+│   ├── auth-v2/               # Better Auth configuration
+│   ├── database-v2/           # PostgreSQL pool and query helpers
 │   ├── file-upload/           # AWS S3 utilities
 │   ├── ui/                    # Shared UI components (shadcn/ui)
 │   ├── zod-schemas/           # Shared validation schemas
@@ -236,15 +233,9 @@ Turbo-Doc/
    NEXT_PUBLIC_RAZORPAY_KEY_ID="your-razorpay-key-id"
    ```
 
-4. **Generate Prisma Client & Run Migrations**
+4. **Initialize a fresh API V2 database**
 
-   ```bash
-   cd packages/database
-   pnpm db:generate
-   pnpm db:push
-   pnpm db:seed    # Seed subscription plans
-   cd ../..
-   ```
+   Apply the [V2 auth schema SQL](apps/v2/src/db/queries) to your local PostgreSQL database. Start with `create_user_table.sql`, followed by the account, session, and verification scripts.
 
 5. **Build packages**
 
@@ -264,33 +255,20 @@ Turbo-Doc/
 
 ## 📜 Available Scripts
 
-From the root directory:
+From the repository root, run:
 
 ```bash
-# Development
-pnpm dev              # Start all apps in dev mode
-pnpm dev --filter=web # Start only frontend
-pnpm dev --filter=api # Start only backend
-
-# Building
-pnpm build            # Build all apps
-pnpm build --filter=web
-
-# Code Quality
-pnpm lint             # Run ESLint
-pnpm format           # Format code with Prettier
-pnpm format:check     # Check code formatting
-pnpm types            # TypeScript type checking
-pnpm check            # Run format + lint + types
-
-# Database
-cd packages/database
-pnpm db:generate      # Generate Prisma Client
-pnpm db:push          # Push schema to database
-pnpm db:migrate       # Run migrations
-pnpm db:studio        # Open Prisma Studio
-pnpm db:seed          # Seed database
+pnpm dev                               # Start web and API V2 in development
+pnpm run build                         # Build the active apps and shared packages
+pnpm start                             # Run the local production builds
+pnpm exec turbo run build --filter=web # Build the web app and its dependencies
+pnpm exec turbo run build --filter=@turbo-doc/api-v2 # Build API V2 and its dependencies
+pnpm run check                         # Check formatting, lint, types, and builds
 ```
+
+Stop the development servers before running `pnpm start`. Both modes use port 3000 for the web app and port 3001 by default for API V2. The local API commands both load `apps/v2/.env.staging` and honor its `PORT` setting. Set `NEXT_PUBLIC_API_URL` to the API address before building if you override that port.
+
+For deployment, `pnpm --filter @turbo-doc/api-v2 run prod` loads `apps/v2/.env.production`.
 
 ## 🚢 Deployment
 

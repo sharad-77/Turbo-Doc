@@ -47,15 +47,21 @@ export function StorageView() {
           <div>
             <div className="flex justify-between items-baseline mb-2">
               <span className="text-sm font-semibold">
-                {state.totalStorageGB} GB <span className="text-xs text-muted-foreground font-normal">of {state.maxStorageGB} GB used</span>
+                {state.totalStorageGB} GB{' '}
+                <span className="text-xs text-muted-foreground font-normal">
+                  of {state.maxStorageGB} GB used
+                </span>
               </span>
-              <span className="text-xs text-muted-foreground font-medium">{state.totalFileCount} files stored</span>
+              <span className="text-xs text-muted-foreground font-medium">
+                {state.totalFileCount} files stored
+              </span>
             </div>
             <Progress value={state.storagePercentage} className="h-2.5 rounded-full" />
           </div>
           <div className="flex items-center justify-between pt-1">
             <p className="text-xs text-muted-foreground">
-              <span className="font-medium text-foreground">{state.availableStorageGB} GB</span> available space
+              <span className="font-medium text-foreground">{state.availableStorageGB} GB</span>{' '}
+              available space
             </p>
             <Link href="/pricing">
               <Button variant="outline" size="sm">
@@ -70,7 +76,9 @@ export function StorageView() {
       <Card className="rounded-2xl border-border/70 shadow-xs">
         <CardHeader className="pb-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <CardTitle className="text-base font-space-grotesk font-semibold">Your Stored Files</CardTitle>
+            <CardTitle className="text-base font-space-grotesk font-semibold">
+              Your Stored Files
+            </CardTitle>
             <div className="flex items-center gap-2">
               <div className="relative flex-1 sm:w-64">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
@@ -102,7 +110,9 @@ export function StorageView() {
                 {state.searchQuery ? 'No files match your query' : 'No stored files yet'}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
-                {state.searchQuery ? 'Try clearing your search terms.' : 'Files you convert will be saved here.'}
+                {state.searchQuery
+                  ? 'Try clearing your search terms.'
+                  : 'Files you convert will be saved here.'}
               </p>
             </div>
           ) : (

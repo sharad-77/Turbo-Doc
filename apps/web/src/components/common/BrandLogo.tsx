@@ -9,12 +9,7 @@ interface BrandLogoProps {
   className?: string;
 }
 
-export function BrandLogo({
-  size = 'default',
-  showText = true,
-  href,
-  className,
-}: BrandLogoProps) {
+export function BrandLogo({ size = 'default', showText = true, href, className }: BrandLogoProps) {
   const sizeConfig = {
     sm: {
       box: 'w-7 h-7 rounded-lg',
@@ -60,7 +55,10 @@ export function BrandLogo({
 
   if (href) {
     return (
-      <Link href={href} className="inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
+      <Link
+        href={href}
+        className="inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+      >
         {content}
       </Link>
     );

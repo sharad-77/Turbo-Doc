@@ -2,10 +2,13 @@
   "name": "@repo/tailwind-config",
   "version": "0.0.0",
   "private": true,
-  "main": "./tailwind.config.js",
+  "main": "./tailwind.config.mjs",
   "types": "./index.d.ts",
   "exports": {
-    ".": "./tailwind.config.js",
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./tailwind.config.mjs"
+    },
     "./postcss": "./postcss.config.mjs"
   },
   "devDependencies": {
@@ -13,5 +16,8 @@
     "tailwindcss": "^4.0.0",
     "@tailwindcss/postcss": "^4.0.0",
     "tailwindcss-animate": "^1.0.7"
+  },
+  "scripts": {
+    "build": "node --check tailwind.config.mjs && node --check postcss.config.mjs"
   }
 }

@@ -23,8 +23,7 @@ const badgeVariants = cva(
 
 // We explicitly include className and children to satisfy strict React 19 types
 export interface BadgeProps
-  extends React.ComponentPropsWithoutRef<'div'>,
-    VariantProps<typeof badgeVariants> {
+  extends React.ComponentPropsWithoutRef<'div'>, VariantProps<typeof badgeVariants> {
   className?: string;
   children?: React.ReactNode;
 }

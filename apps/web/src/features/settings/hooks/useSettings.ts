@@ -1,11 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  useChangePasswordMutation,
-  useProfileQuery,
-  useUpdateEmailMutation,
-} from '@/api';
+import { useChangePasswordMutation, useProfileQuery, useUpdateEmailMutation } from '@/api';
 import type { UserProfile } from '@/api/types';
 
 const FALLBACK_PROFILE: UserProfile = {
@@ -35,9 +31,13 @@ export function useSettings() {
     confirmPassword: '',
   });
 
-  const hasCredentialAccount = effectiveProfile.accounts?.some(acc => acc.providerId === 'credential');
+  const hasCredentialAccount = effectiveProfile.accounts?.some(
+    acc => acc.providerId === 'credential'
+  );
   const isOAuthOnly = !hasCredentialAccount && (effectiveProfile.accounts?.length || 0) > 0;
-  const oauthProvider = effectiveProfile.accounts?.find(acc => acc.providerId !== 'credential')?.providerId;
+  const oauthProvider = effectiveProfile.accounts?.find(
+    acc => acc.providerId !== 'credential'
+  )?.providerId;
 
   const handleEmailSubmit = (e: React.FormEvent) => {
     e.preventDefault();

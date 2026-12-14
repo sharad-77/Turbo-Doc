@@ -69,9 +69,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarInset className="flex h-full flex-col">
           <MobileHeader />
 
-          <main className="flex-1 overflow-y-auto p-4 pt-16 md:p-6 md:pt-6 lg:p-8">
-            {children}
-          </main>
+          <main className="flex-1 overflow-y-auto p-4 pt-16 md:p-6 md:pt-6 lg:p-8">{children}</main>
         </SidebarInset>
       </div>
     </SidebarProvider>

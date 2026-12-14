@@ -25,8 +25,7 @@ export function HandleHttpException(
     return;
   }
   const payload = error.payload as
-    | { message?: string; data?: unknown; error?: string; stack?: string }
-    | undefined;
+    { message?: string; data?: unknown; error?: string; stack?: string } | undefined;
   const message = payload?.message || error.message;
 
   let errorBody: { data?: unknown; message: string; [key: string]: unknown } = {

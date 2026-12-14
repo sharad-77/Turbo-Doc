@@ -294,6 +294,6 @@ export function RefundPolicyView() {
       </div>
     </div>
   );
-};
+}
 
 export default RefundPolicyView;
