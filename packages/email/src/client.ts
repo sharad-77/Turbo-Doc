@@ -25,16 +25,9 @@ export interface SendEmailOptions {
   from?: string;
 }
 
-export async function sendEmail({
-  to,
-  subject,
-  html,
-  text,
-  from,
-}: SendEmailOptions) {
+export async function sendEmail({ to, subject, html, text, from }: SendEmailOptions) {
   const client = getResendClient();
-  const fromAddress =
-    from || process.env.EMAIL_FROM || 'Turbo-Doc <onboarding@resend.dev>';
+  const fromAddress = from || process.env.EMAIL_FROM || 'Turbo-Doc <onboarding@resend.dev>';
   const recipients = Array.isArray(to) ? to : [to];
 
   return client.emails.send({

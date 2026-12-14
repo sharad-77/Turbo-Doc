@@ -43,169 +43,171 @@ export function SettingsView() {
 
       {/* Change Email */}
       <Card className="rounded-2xl border-border/70 shadow-xs">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Mail className="w-5 h-5" />
-              Change Email
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={actions.handleEmailSubmit} className="space-y-4">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Mail className="w-5 h-5" />
+            Change Email
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={actions.handleEmailSubmit} className="space-y-4">
+            <div>
+              <Label htmlFor="currentEmail">Current Email</Label>
+              <Input
+                id="currentEmail"
+                type="email"
+                value={profile?.email || ''}
+                disabled
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="newEmail">New Email</Label>
+              <Input
+                id="newEmail"
+                type="email"
+                value={emailData.newEmail}
+                onChange={e => actions.setEmailData({ newEmail: e.target.value })}
+                placeholder="Enter new email"
+                className="mt-2"
+                required
+              />
+            </div>
+            <Button type="submit" className="h-10" disabled={isUpdatingEmail}>
+              {isUpdatingEmail ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Updating...
+                </>
+              ) : (
+                <>
+                  <Save className="w-4 h-4 mr-2" />
+                  Update Email
+                </>
+              )}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      {/* Change Password */}
+      <Card className={`modern-card ${isOAuthOnly ? 'opacity-60' : ''}`}>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Key className="w-5 h-5" />
+            Change Password
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {isOAuthOnly ? (
+            <Alert>
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>
+                You signed in with{' '}
+                {oauthProvider === 'google'
+                  ? 'Google'
+                  : oauthProvider === 'github'
+                    ? 'GitHub'
+                    : 'a social provider'}
+                . Password change is not available for social media accounts.
+              </AlertDescription>
+            </Alert>
+          ) : (
+            <form onSubmit={actions.handlePasswordSubmit} className="space-y-4">
               <div>
-                <Label htmlFor="currentEmail">Current Email</Label>
+                <Label htmlFor="currentPassword">Current Password</Label>
                 <Input
-                  id="currentEmail"
-                  type="email"
-                  value={profile?.email || ''}
-                  disabled
-                  className="mt-2"
-                />
-              </div>
-              <div>
-                <Label htmlFor="newEmail">New Email</Label>
-                <Input
-                  id="newEmail"
-                  type="email"
-                  value={emailData.newEmail}
-                  onChange={e => actions.setEmailData({ newEmail: e.target.value })}
-                  placeholder="Enter new email"
+                  id="currentPassword"
+                  type="password"
+                  value={passwordData.currentPassword}
+                  onChange={e =>
+                    actions.setPasswordData({
+                      ...passwordData,
+                      currentPassword: e.target.value,
+                    })
+                  }
+                  placeholder="Enter current password"
                   className="mt-2"
                   required
                 />
               </div>
-              <Button type="submit" className="h-10" disabled={isUpdatingEmail}>
-                {isUpdatingEmail ? (
+              <div>
+                <Label htmlFor="newPassword">New Password</Label>
+                <Input
+                  id="newPassword"
+                  type="password"
+                  value={passwordData.newPassword}
+                  onChange={e =>
+                    actions.setPasswordData({
+                      ...passwordData,
+                      newPassword: e.target.value,
+                    })
+                  }
+                  placeholder="Enter new password"
+                  className="mt-2"
+                  required
+                />
+                <p className="text-sm text-muted-foreground mt-1">Minimum 8 characters</p>
+              </div>
+              <div>
+                <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  value={passwordData.confirmPassword}
+                  onChange={e =>
+                    actions.setPasswordData({
+                      ...passwordData,
+                      confirmPassword: e.target.value,
+                    })
+                  }
+                  placeholder="Confirm new password"
+                  className="mt-2"
+                  required
+                />
+              </div>
+              <Button type="submit" className="h-10" disabled={isChangingPassword}>
+                {isChangingPassword ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Updating...
+                    Changing...
                   </>
                 ) : (
                   <>
                     <Save className="w-4 h-4 mr-2" />
-                    Update Email
+                    Update Password
                   </>
                 )}
               </Button>
             </form>
-          </CardContent>
-        </Card>
+          )}
+        </CardContent>
+      </Card>
 
-        {/* Change Password */}
-        <Card className={`modern-card ${isOAuthOnly ? 'opacity-60' : ''}`}>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Key className="w-5 h-5" />
-              Change Password
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {isOAuthOnly ? (
-              <Alert>
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>
-                  You signed in with{' '}
-                  {oauthProvider === 'google'
-                    ? 'Google'
-                    : oauthProvider === 'github'
-                      ? 'GitHub'
-                      : 'a social provider'}
-                  . Password change is not available for social media accounts.
-                </AlertDescription>
-              </Alert>
-            ) : (
-              <form onSubmit={actions.handlePasswordSubmit} className="space-y-4">
-                <div>
-                  <Label htmlFor="currentPassword">Current Password</Label>
-                  <Input
-                    id="currentPassword"
-                    type="password"
-                    value={passwordData.currentPassword}
-                    onChange={e =>
-                      actions.setPasswordData({
-                        ...passwordData,
-                        currentPassword: e.target.value,
-                      })
-                    }
-                    placeholder="Enter current password"
-                    className="mt-2"
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="newPassword">New Password</Label>
-                  <Input
-                    id="newPassword"
-                    type="password"
-                    value={passwordData.newPassword}
-                    onChange={e =>
-                      actions.setPasswordData({
-                        ...passwordData,
-                        newPassword: e.target.value,
-                      })
-                    }
-                    placeholder="Enter new password"
-                    className="mt-2"
-                    required
-                  />
-                  <p className="text-sm text-muted-foreground mt-1">Minimum 8 characters</p>
-                </div>
-                <div>
-                  <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                  <Input
-                    id="confirmPassword"
-                    type="password"
-                    value={passwordData.confirmPassword}
-                    onChange={e =>
-                      actions.setPasswordData({
-                        ...passwordData,
-                        confirmPassword: e.target.value,
-                      })
-                    }
-                    placeholder="Confirm new password"
-                    className="mt-2"
-                    required
-                  />
-                </div>
-                <Button type="submit" className="h-10" disabled={isChangingPassword}>
-                  {isChangingPassword ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Changing...
-                    </>
-                  ) : (
-                    <>
-                      <Save className="w-4 h-4 mr-2" />
-                      Update Password
-                    </>
-                  )}
-                </Button>
-              </form>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Data & Privacy */}
-        <Card className="rounded-2xl border-border/70 shadow-xs">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-space-grotesk font-semibold flex items-center gap-2">
-              <Shield className="w-4 h-4 text-primary" />
-              Data & Privacy
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button variant="outline" className="justify-start h-10 rounded-xl flex-1" disabled>
-                <Download className="w-4 h-4 mr-2 text-muted-foreground" />
-                Download My Data
-              </Button>
-              <Button variant="destructive" className="justify-start h-10 rounded-xl flex-1" disabled>
-                <Trash2 className="w-4 h-4 mr-2" />
-                Delete Account
-              </Button>
-            </div>
-            <p className="text-xs text-muted-foreground">Self-service data export and automated deletion workflows are currently in preview.</p>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Data & Privacy */}
+      <Card className="rounded-2xl border-border/70 shadow-xs">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base font-space-grotesk font-semibold flex items-center gap-2">
+            <Shield className="w-4 h-4 text-primary" />
+            Data & Privacy
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Button variant="outline" className="justify-start h-10 rounded-xl flex-1" disabled>
+              <Download className="w-4 h-4 mr-2 text-muted-foreground" />
+              Download My Data
+            </Button>
+            <Button variant="destructive" className="justify-start h-10 rounded-xl flex-1" disabled>
+              <Trash2 className="w-4 h-4 mr-2" />
+              Delete Account
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Self-service data export and automated deletion workflows are currently in preview.
+          </p>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

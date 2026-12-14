@@ -36,7 +36,12 @@ const FALLBACK_PLANS = [
     storageLimitMB: 500,
     retentionDays: 7,
     description: 'Basic document conversion for casual everyday needs.',
-    features: ['5 conversions per day', 'Standard processing queue', '500MB storage', '7-day retention'],
+    features: [
+      '5 conversions per day',
+      'Standard processing queue',
+      '500MB storage',
+      '7-day retention',
+    ],
   },
   {
     id: 'plan_pro',
@@ -49,8 +54,15 @@ const FALLBACK_PLANS = [
     mergeFileLimit: -1,
     storageLimitMB: 50 * 1024,
     retentionDays: 30,
-    description: 'Power user tier with unlimited high-resolution conversion and 50GB cloud storage.',
-    features: ['500 conversions per day', 'Priority edge worker queue', '50GB cloud storage', '30-day retention', 'Direct download API'],
+    description:
+      'Power user tier with unlimited high-resolution conversion and 50GB cloud storage.',
+    features: [
+      '500 conversions per day',
+      'Priority edge worker queue',
+      '50GB cloud storage',
+      '30-day retention',
+      'Direct download API',
+    ],
   },
 ];
 
@@ -146,7 +158,8 @@ export function usePayments() {
       userPlan: effectiveUserPlan,
       selectedPlanId,
       isLoading: false,
-      isProcessing: isProcessing || createOrderMutation.isPending || verifyPaymentMutation.isPending,
+      isProcessing:
+        isProcessing || createOrderMutation.isPending || verifyPaymentMutation.isPending,
     },
     actions: {
       setSelectedPlanId,

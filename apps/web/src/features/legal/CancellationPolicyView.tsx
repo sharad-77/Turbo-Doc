@@ -7,7 +7,6 @@ import NextLink from 'next/link';
 export function CancellationPolicyView() {
   return (
     <div className="min-h-screen bg-background">
-
       {/* Header */}
       <div className="bg-card border-b border-border">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -365,6 +364,6 @@ export function CancellationPolicyView() {
       </div>
     </div>
   );
-};
+}
 
 export default CancellationPolicyView;

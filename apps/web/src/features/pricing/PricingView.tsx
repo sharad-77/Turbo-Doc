@@ -241,10 +241,7 @@ export function PricingView() {
             <Link href="/cancellation-policy" className="hover:text-primary transition-colors">
               Cancellation Policy
             </Link>
-            <Link
-              href="/contact"
-              className="hover:text-primary transition-colors font-semibold"
-            >
+            <Link href="/contact" className="hover:text-primary transition-colors font-semibold">
               Contact Support
             </Link>
           </div>

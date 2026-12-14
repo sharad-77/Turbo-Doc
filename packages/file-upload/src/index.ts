@@ -108,4 +108,3 @@ export const uploadToS3 = async ({
     ContentType: contentType,
   };
 };
-

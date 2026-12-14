@@ -20,9 +20,7 @@ export const getUploadPresignedUrl = async (
   return response.data;
 };
 
-export const getDownloadPresignedUrl = async (
-  objectKey: string
-): Promise<DownloadUrlResponse> => {
+export const getDownloadPresignedUrl = async (objectKey: string): Promise<DownloadUrlResponse> => {
   const response = await apiClient.post<DownloadUrlResponse>(
     API_ENDPOINTS.STORAGE.PRESIGNED_DOWNLOAD,
     {

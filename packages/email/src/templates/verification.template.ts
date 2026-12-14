@@ -6,10 +6,7 @@ export interface VerificationEmailProps {
   url: string;
 }
 
-export function buildVerificationEmailTemplate({
-  name,
-  url,
-}: VerificationEmailProps): {
+export function buildVerificationEmailTemplate({ name, url }: VerificationEmailProps): {
   subject: string;
   html: string;
   text: string;

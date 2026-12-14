@@ -73,7 +73,9 @@ function ConvertFileRow({
         </div>
         <div className="flex-1 min-w-0">
           <h4 className="font-medium text-sm truncate">{fileItem.file.name}</h4>
-          <p className="text-xs text-muted-foreground mt-0.5">{formatFileSize(fileItem.file.size)}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {formatFileSize(fileItem.file.size)}
+          </p>
           {currentStatus === 'processing' && (
             <div className="flex items-center gap-1.5 mt-1">
               <Clock className="w-3 h-3 animate-spin text-primary" />
@@ -84,10 +86,14 @@ function ConvertFileRow({
             <span className="text-xs text-muted-foreground">Queued for conversion</span>
           )}
           {currentStatus === 'completed' && processedFileKey && (
-            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Ready to download</span>
+            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+              Ready to download
+            </span>
           )}
           {currentStatus === 'failed' && (
-            <span className="text-xs text-rose-600 dark:text-rose-400 font-medium">Conversion failed</span>
+            <span className="text-xs text-rose-600 dark:text-rose-400 font-medium">
+              Conversion failed
+            </span>
           )}
         </div>
       </div>
@@ -157,7 +163,9 @@ export function ConvertView() {
           {/* Upload Zone */}
           <Card className="rounded-2xl border-border/70 shadow-xs">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-space-grotesk font-semibold">Upload Files</CardTitle>
+              <CardTitle className="text-base font-space-grotesk font-semibold">
+                Upload Files
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div
@@ -176,7 +184,9 @@ export function ConvertView() {
                   <Upload className="w-7 h-7" />
                 </div>
                 <h3 className="text-base font-semibold mb-1">Drop your files here</h3>
-                <p className="text-xs text-muted-foreground mb-4">Or click to browse from your device</p>
+                <p className="text-xs text-muted-foreground mb-4">
+                  Or click to browse from your device
+                </p>
                 <Button variant="outline" size="sm" type="button">
                   Choose Files
                 </Button>
@@ -232,7 +242,12 @@ export function ConvertView() {
               <CardHeader className="pb-3">
                 <CardTitle className="text-base font-space-grotesk font-semibold flex items-center justify-between">
                   <span>Files ({files.length})</span>
-                  <Button variant="ghost" size="sm" onClick={() => actions.setFiles([])} className="h-8 text-xs text-muted-foreground hover:text-foreground">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => actions.setFiles([])}
+                    className="h-8 text-xs text-muted-foreground hover:text-foreground"
+                  >
                     Clear All
                   </Button>
                 </CardTitle>
@@ -266,12 +281,12 @@ export function ConvertView() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Convert to format</label>
+                <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
+                  Convert to format
+                </label>
                 <Select
                   value={outputFormat}
-                  onValueChange={value =>
-                    actions.setOutputFormat(value as typeof outputFormat)
-                  }
+                  onValueChange={value => actions.setOutputFormat(value as typeof outputFormat)}
                 >
                   <SelectTrigger className="h-10 rounded-xl">
                     <SelectValue />
@@ -289,7 +304,10 @@ export function ConvertView() {
               {operationMode === 'split' && (
                 <div className="space-y-3 p-3.5 bg-muted/40 rounded-xl border border-border/60">
                   <div>
-                    <Label htmlFor="startPage" className="text-xs font-medium text-muted-foreground mb-1 block">
+                    <Label
+                      htmlFor="startPage"
+                      className="text-xs font-medium text-muted-foreground mb-1 block"
+                    >
                       Start Page
                     </Label>
                     <Input
@@ -305,7 +323,10 @@ export function ConvertView() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="endPage" className="text-xs font-medium text-muted-foreground mb-1 block">
+                    <Label
+                      htmlFor="endPage"
+                      className="text-xs font-medium text-muted-foreground mb-1 block"
+                    >
                       End Page
                     </Label>
                     <Input
@@ -328,7 +349,9 @@ export function ConvertView() {
           {/* Quick Tools */}
           <Card className="rounded-2xl border-border/70 shadow-xs">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-space-grotesk font-semibold">Operation Mode</CardTitle>
+              <CardTitle className="text-base font-space-grotesk font-semibold">
+                Operation Mode
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 gap-2.5">
@@ -345,7 +368,9 @@ export function ConvertView() {
                     <tool.icon className="w-4 h-4 shrink-0 text-primary" />
                     <div>
                       <div className="font-semibold text-xs">{tool.name}</div>
-                      <div className="text-[11px] text-muted-foreground font-normal">{tool.description}</div>
+                      <div className="text-[11px] text-muted-foreground font-normal">
+                        {tool.description}
+                      </div>
                     </div>
                   </Button>
                 ))}

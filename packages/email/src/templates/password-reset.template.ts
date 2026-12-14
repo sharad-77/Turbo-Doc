@@ -6,10 +6,7 @@ export interface PasswordResetEmailProps {
   url: string;
 }
 
-export function buildPasswordResetEmailTemplate({
-  name,
-  url,
-}: PasswordResetEmailProps): {
+export function buildPasswordResetEmailTemplate({ name, url }: PasswordResetEmailProps): {
   subject: string;
   html: string;
   text: string;

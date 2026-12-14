@@ -6,11 +6,7 @@ export interface BaseTemplateProps {
   contentHtml: string;
 }
 
-export function renderBaseTemplate({
-  title,
-  previewText,
-  contentHtml,
-}: BaseTemplateProps): string {
+export function renderBaseTemplate({ title, previewText, contentHtml }: BaseTemplateProps): string {
   const { colors, typography, layout, branding } = EMAIL_THEME;
 
   return `<!DOCTYPE html>

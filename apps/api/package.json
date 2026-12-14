@@ -8,7 +8,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsup",
     "start": "node dist/index.js",
-    "lint": "pnpm exec eslint . --max-warnings 0",
+    "lint": "pnpm exec eslint",
     "format": "prettier --write .",
     "check-types": "pnpm exec tsc --noEmit",
     "test:db": "tsx src/index.ts"

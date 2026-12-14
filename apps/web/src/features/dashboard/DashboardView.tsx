@@ -107,8 +107,8 @@ export function DashboardView() {
             <div className="flex items-center text-xs">
               {stats.growthPercentage >= 0 ? (
                 <span className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  +{stats.growthPercentage.toFixed(1)}% vs yesterday
+                  <TrendingUp className="w-3.5 h-3.5" />+{stats.growthPercentage.toFixed(1)}% vs
+                  yesterday
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 font-medium text-rose-600 dark:text-rose-400">
@@ -130,7 +130,9 @@ export function DashboardView() {
             </div>
           </CardHeader>
           <CardContent className="space-y-1">
-            <div className="text-2xl font-bold tracking-tight">{stats.totalFiles.toLocaleString()}</div>
+            <div className="text-2xl font-bold tracking-tight">
+              {stats.totalFiles.toLocaleString()}
+            </div>
             <p className="text-xs text-muted-foreground">Lifetime processed documents</p>
           </CardContent>
         </Card>
@@ -147,12 +149,12 @@ export function DashboardView() {
           <CardContent className="space-y-2">
             <div className="flex items-baseline justify-between">
               <span className="text-2xl font-bold tracking-tight">{storageUsedGB} GB</span>
-              <span className="text-xs text-muted-foreground font-medium">{storagePercentage}%</span>
+              <span className="text-xs text-muted-foreground font-medium">
+                {storagePercentage}%
+              </span>
             </div>
             <Progress value={storagePercentage} className="h-2 rounded-full" />
-            <p className="text-xs text-muted-foreground">
-              {storageRemainingGB} GB remaining
-            </p>
+            <p className="text-xs text-muted-foreground">{storageRemainingGB} GB remaining</p>
           </CardContent>
         </Card>
 
@@ -183,7 +185,9 @@ export function DashboardView() {
           }`}
         >
           <CardHeader>
-            <CardTitle className="text-base sm:text-lg font-space-grotesk font-semibold">Weekly Usage</CardTitle>
+            <CardTitle className="text-base sm:text-lg font-space-grotesk font-semibold">
+              Weekly Usage
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -215,12 +219,15 @@ export function DashboardView() {
                 <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
                   <Crown className="w-4 h-4 text-primary" />
                 </div>
-                <CardTitle className="text-base font-space-grotesk font-semibold">Upgrade to Pro</CardTitle>
+                <CardTitle className="text-base font-space-grotesk font-semibold">
+                  Upgrade to Pro
+                </CardTitle>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-xs text-muted-foreground leading-relaxed">
-                {proPlan?.description || 'Unlock unlimited high-speed conversions, batch processing, and dedicated storage.'}
+                {proPlan?.description ||
+                  'Unlock unlimited high-speed conversions, batch processing, and dedicated storage.'}
               </p>
 
               <div className="space-y-2.5 pt-1">
@@ -252,7 +259,9 @@ export function DashboardView() {
       <Card className="rounded-2xl border-border/70 shadow-xs">
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="text-base sm:text-lg font-space-grotesk font-semibold">Recent Conversions</CardTitle>
+            <CardTitle className="text-base sm:text-lg font-space-grotesk font-semibold">
+              Recent Conversions
+            </CardTitle>
             <Button variant="outline" size="sm" asChild>
               <Link href="/convert">
                 <Plus className="w-3.5 h-3.5 mr-1.5" />

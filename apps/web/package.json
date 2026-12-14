@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "start:local": "next start"
   },
   "dependencies": {
     "@fingerprintjs/fingerprintjs": "^5.0.1",
@@ -43,7 +44,7 @@
     "@repo/ui": "workspace:*",
     "@tailwindcss/postcss": "^4.0.0",
     "@tanstack/react-query": "^5.90.12",
-    "@types/node": "^20",
+    "@types/node": "24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "axios": "^1.13.2",
@@ -80,7 +81,7 @@
     "@repo/tailwind-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "babel-plugin-react-compiler": "1.0.0",
-    "eslint": "^9",
+    "eslint": "9",
     "eslint-config-next": "16.0.8"
   }
 }

@@ -136,6 +136,6 @@ export function NotFoundView() {
       </motion.div>
     </div>
   );
-};
+}
 
 export default NotFoundView;

@@ -38,7 +38,9 @@ export function ProfileView() {
         <h1 className="text-2xl sm:text-3xl font-space-grotesk font-bold tracking-tight mb-1.5">
           Account Profile
         </h1>
-        <p className="text-sm text-muted-foreground">Manage your identity, personal details, and plan status.</p>
+        <p className="text-sm text-muted-foreground">
+          Manage your identity, personal details, and plan status.
+        </p>
       </div>
 
       {/* Profile Card */}
@@ -64,49 +66,47 @@ export function ProfileView() {
                   <Upload className="w-3.5 h-3.5 mr-1.5" />
                   Upload Photo
                 </Button>
-                <p className="text-xs text-muted-foreground mt-1.5">
-                  JPG, PNG or WEBP. Max 2MB.
-                </p>
+                <p className="text-xs text-muted-foreground mt-1.5">JPG, PNG or WEBP. Max 2MB.</p>
               </div>
             </div>
 
             {/* Form Fields */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
-                <Label htmlFor="name" className="text-xs font-medium text-muted-foreground">Full Name</Label>
+                <Label htmlFor="name" className="text-xs font-medium text-muted-foreground">
+                  Full Name
+                </Label>
                 <Input
                   id="name"
                   value={formData.name}
-                  onChange={e =>
-                    actions.setFormData({ ...formData, name: e.target.value })
-                  }
+                  onChange={e => actions.setFormData({ ...formData, name: e.target.value })}
                   className="mt-1.5 h-10 rounded-xl"
                   placeholder="Enter your name"
                   required
                 />
               </div>
               <div>
-                <Label htmlFor="phoneNumber" className="text-xs font-medium text-muted-foreground">Phone Number</Label>
+                <Label htmlFor="phoneNumber" className="text-xs font-medium text-muted-foreground">
+                  Phone Number
+                </Label>
                 <Input
                   id="phoneNumber"
                   type="tel"
                   value={formData.phoneNumber}
-                  onChange={e =>
-                    actions.setFormData({ ...formData, phoneNumber: e.target.value })
-                  }
+                  onChange={e => actions.setFormData({ ...formData, phoneNumber: e.target.value })}
                   className="mt-1.5 h-10 rounded-xl"
                   placeholder="Enter your phone number"
                 />
               </div>
               <div className="md:col-span-2">
-                <Label htmlFor="email" className="text-xs font-medium text-muted-foreground">Email Address</Label>
+                <Label htmlFor="email" className="text-xs font-medium text-muted-foreground">
+                  Email Address
+                </Label>
                 <Input
                   id="email"
                   type="email"
                   value={formData.email}
-                  onChange={e =>
-                    actions.setFormData({ ...formData, email: e.target.value })
-                  }
+                  onChange={e => actions.setFormData({ ...formData, email: e.target.value })}
                   className="mt-1.5 h-10 rounded-xl"
                   placeholder="Enter your email"
                   required
@@ -117,11 +117,7 @@ export function ProfileView() {
               </div>
             </div>
 
-            <Button
-              type="submit"
-              className="w-full md:w-auto h-10"
-              disabled={isSaving}
-            >
+            <Button type="submit" className="w-full md:w-auto h-10" disabled={isSaving}>
               {isSaving ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -149,9 +145,7 @@ export function ProfileView() {
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between p-4 rounded-xl border border-border/60 bg-muted/20">
             <div>
-              <h3 className="font-semibold text-sm">
-                {userPlan?.displayName || profile.plan}
-              </h3>
+              <h3 className="font-semibold text-sm">{userPlan?.displayName || profile.plan}</h3>
               <p className="text-xs text-muted-foreground mt-0.5">
                 Full access to cloud conversions and tools
               </p>
@@ -185,9 +179,7 @@ export function ProfileView() {
 
           {userPlan?.name !== 'PRO' && (
             <Link href="/pricing" className="block w-full pt-1">
-              <Button className="w-full h-10">
-                Upgrade to Pro
-              </Button>
+              <Button className="w-full h-10">Upgrade to Pro</Button>
             </Link>
           )}
         </CardContent>
@@ -203,7 +195,9 @@ export function ProfileView() {
         </Card>
         <Card className="rounded-2xl border-border/70 shadow-xs">
           <CardContent className="p-5 text-center">
-            <div className="text-2xl font-bold tracking-tight mb-1">{stats?.todayConversions || 0}</div>
+            <div className="text-2xl font-bold tracking-tight mb-1">
+              {stats?.todayConversions || 0}
+            </div>
             <p className="text-xs text-muted-foreground">Today&apos;s Conversions</p>
           </CardContent>
         </Card>

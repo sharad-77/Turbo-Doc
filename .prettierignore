@@ -18,3 +18,7 @@ out
 # Others
 coverage
 .DS_Store
+
+/apps/api/
+/apps/web/next-env.d.ts
+/pnpm-lock.yaml

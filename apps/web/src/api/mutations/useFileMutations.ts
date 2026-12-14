@@ -5,7 +5,10 @@ import apiClient from '@/lib/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { downloadFileFromS3 } from './useUploadMutations';
 
-export const deleteFileByType = async (type: 'document' | 'image' | string, id: string): Promise<void> => {
+export const deleteFileByType = async (
+  type: 'document' | 'image' | string,
+  id: string
+): Promise<void> => {
   await apiClient.delete(API_ENDPOINTS.FILES.BY_TYPE(type, id));
 };
 
