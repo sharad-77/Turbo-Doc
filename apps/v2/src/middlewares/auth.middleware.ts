@@ -1,7 +1,10 @@
 import { ServerResponse } from 'http';
-import { auth, fromNodeHeaders, Session } from '@repo/auth-v2';
+import { auth, fromNodeHeaders } from '@repo/auth-v2';
+import { ErrorMessage } from '../constants/index.js';
 import { ExtendedRequest, NextFunctionInterface } from '../interfaces/index.js';
 import { UnauthorizedException } from '../exceptions/index.js';
+import { logger } from './logger.js';
+import { setRequestContextUser } from '../utils/request-context.util.js';
 
 export async function requireAuth(
   req: ExtendedRequest,
@@ -14,15 +17,33 @@ export async function requireAuth(
     });
 
     if (!session) {
-      return next(new UnauthorizedException('Authentication required'));
+      logger.warn(
+        {
+          event: 'auth.session.check',
+          outcome: 'failure',
+          reason: 'missing_or_invalid_session',
+        },
+        'Auth session check failed'
+      );
+      return next(new UnauthorizedException(ErrorMessage.AUTHENTICATION_REQUIRED));
     }
 
     const maxAgeMs = 30 * 24 * 60 * 60 * 1000;
     if (Date.now() - new Date(session.session.createdAt).getTime() > maxAgeMs) {
-      return next(new UnauthorizedException('Session expired. Please log in again.'));
+      logger.warn(
+        {
+          event: 'auth.session.expired',
+          outcome: 'failure',
+          reason: 'session_max_age_exceeded',
+          userId: session.user.id,
+        },
+        'Auth session expired'
+      );
+      return next(new UnauthorizedException(ErrorMessage.SESSION_EXPIRED));
     }
 
-    (req as ExtendedRequest & { auth?: Session }).auth = session;
+    req.auth = session;
+    setRequestContextUser(session.user.id);
     next();
   } catch (err) {
     next(err);

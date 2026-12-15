@@ -4,13 +4,38 @@ import {
   buildPasswordResetEmailTemplate,
 } from './templates/index.js';
 
+export interface EmailLogger {
+  info: (obj: Record<string, unknown>, msg?: string) => void;
+  warn: (obj: Record<string, unknown>, msg?: string) => void;
+  error: (obj: Record<string, unknown>, msg?: string) => void;
+}
+
+const writeFallbackLog = (
+  level: 'info' | 'warn' | 'error',
+  obj: Record<string, unknown>,
+  msg?: string
+) => {
+  const stream = level === 'info' ? process.stdout : process.stderr;
+  stream.write(`${JSON.stringify({ level, module: 'email', msg, ...obj })}\n`);
+};
+
+let emailLogger: EmailLogger = {
+  info: (obj, msg) => writeFallbackLog('info', obj, msg),
+  warn: (obj, msg) => writeFallbackLog('warn', obj, msg),
+  error: (obj, msg) => writeFallbackLog('error', obj, msg),
+};
+
+export function setEmailLogger(logger: EmailLogger): void {
+  emailLogger = logger;
+}
+
 let resendClient: Resend | null = null;
 
 export function getResendClient(): Resend {
   if (!resendClient) {
     const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) {
-      console.warn('[EmailService] RESEND_API_KEY is not defined in environment variables');
+      emailLogger.warn({}, '[EmailService] RESEND_API_KEY is not defined in environment variables');
     }
     resendClient = new Resend(apiKey || 'missing_key');
   }

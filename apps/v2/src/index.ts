@@ -1,25 +1,34 @@
 import 'dotenv/config';
-import http, { ServerResponse } from 'http';
-import cors from 'cors';
-import helmet from 'helmet';
+import http from 'http';
 import bodyParser from 'body-parser';
-import Router from 'router';
+import cors from 'cors';
 import finalhandler from 'finalhandler';
+import helmet from 'helmet';
+import Router from 'router';
 
+import { setAuthLogger } from '@repo/auth-v2';
+import { setRedisLogger } from '@repo/redis';
 import { env } from './config/env.js';
-import { pool } from '@repo/database-v2';
-import { closeRedis } from '@repo/redis';
-import { apiRouter } from './routes/index.js';
-import { logger, httpLogger } from './middlewares/logger.js';
-import { sendErrorResponse, sendSuccessResponse } from './utils/index.js';
-import { HttpStatus } from './constants/index.js';
-import { ExtendedRequest, NextFunctionInterface } from './interfaces/index.js';
+import { ContentType, HttpHeader } from './constants/index.js';
+import { corsOptions } from './cors.js';
+import { registerGracefulShutdown } from './lifecycle/shutdown.js';
 import {
   HandleHttpException,
   ParseQueryStringMiddleware,
   PostgresErrorHandler,
   ZodErrorHandler,
+  errorHandlerMiddleware,
+  httpLogger,
+  logger,
+  notFoundMiddleware,
+  requestIdMiddleware,
 } from './middlewares/index.js';
+import { healthRouter } from './routes/health-router.js';
+import { apiRouter } from './routes/index.js';
+
+// attach Pino logger to shared workspace packages
+setRedisLogger(logger.child({ module: 'redis' }));
+setAuthLogger(logger.child({ module: 'auth' }));
 
 // initialise base router
 const baseRouter = Router();
@@ -27,37 +36,13 @@ const baseRouter = Router();
 // security headers
 baseRouter.use(helmet());
 
-const cookieDomain =
-  env.COOKIE_DOMAIN || (env.NODE_ENV === 'production' ? 'sharad.fun' : undefined);
-const allowedOrigins = [
-  env.NEXT_PUBLIC_APP_URL,
-  env.API_URL,
-  ...(cookieDomain
-    ? [
-        `https://${cookieDomain.replace(/^\./, '')}`,
-        `https://turbodoc.${cookieDomain.replace(/^\./, '')}`,
-      ]
-    : []),
-].filter(Boolean) as string[];
-
 // enable cors
-baseRouter.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-      if (
-        allowedOrigins.includes(origin) ||
-        (cookieDomain &&
-          (origin.endsWith(`.${cookieDomain.replace(/^\./, '')}`) ||
-            origin === `https://${cookieDomain.replace(/^\./, '')}`))
-      ) {
-        return callback(null, true);
-      }
-      return callback(null, true);
-    },
-    credentials: true,
-  })
-);
+baseRouter.use(cors(corsOptions));
+
+// pino http logging
+baseRouter.use(httpLogger);
+
+baseRouter.use(requestIdMiddleware);
 
 // parse request body
 baseRouter.use(bodyParser.json({ limit: '10kb' }));
@@ -66,26 +51,8 @@ baseRouter.use(bodyParser.urlencoded({ extended: true, limit: '10kb' }));
 // parse query string
 baseRouter.use(ParseQueryStringMiddleware);
 
-// pino http logging
-baseRouter.use(httpLogger);
-
-// set request id response header
-baseRouter.use((req: ExtendedRequest, res: ServerResponse, next: NextFunctionInterface) => {
-  if (req.id) {
-    res.setHeader('x-request-id', String(req.id));
-  }
-  next();
-});
-
-// health check endpoint
-baseRouter.get('/health', (_req: ExtendedRequest, res: ServerResponse) => {
-  sendSuccessResponse(res, {
-    data: { status: 'ok', uptime: process.uptime() },
-    message: 'Health check OK',
-  });
-});
-
-// mount api routes
+// routes
+baseRouter.use(healthRouter);
 baseRouter.use('/api/v2', apiRouter);
 
 // handle zod validation errors
@@ -98,58 +65,15 @@ baseRouter.use(PostgresErrorHandler);
 baseRouter.use(HandleHttpException);
 
 // handle unhandled internal server errors
-baseRouter.use(
-  (
-    err: unknown,
-    req: ExtendedRequest,
-    res: ServerResponse,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    _next: NextFunctionInterface
-  ) => {
-    const errorObj = err as { message?: string | { message?: string }; stack?: string } | null;
-    const message =
-      (typeof errorObj?.message === 'object' ? errorObj.message?.message : errorObj?.message) ||
-      'Internal Server Error';
-    let errorBody: { data?: unknown; message: string } = {
-      message: typeof message === 'string' ? message : 'Internal Server Error',
-    };
-    if (env.NODE_ENV === 'development') {
-      errorBody = {
-        message: typeof message === 'string' ? message : 'Internal Server Error',
-        data: errorObj?.stack,
-      };
-    }
-
-    logger.error(
-      {
-        err,
-        method: req.method,
-        url: req.url,
-        reqId: req.id,
-      },
-      `[UnhandledError] ${typeof message === 'object' ? JSON.stringify(message) : message}`
-    );
-    return sendErrorResponse(res, errorBody, HttpStatus.INTERNAL_SERVER_ERROR);
-  }
-);
+baseRouter.use(errorHandlerMiddleware);
 
 // 404 not found handler
-baseRouter.use((req: ExtendedRequest, res: ServerResponse) => {
-  logger.warn(
-    {
-      method: req.method,
-      url: req.url,
-      reqId: req.id,
-    },
-    'Url Not Found'
-  );
-  sendErrorResponse(res, { message: 'Route Not Found' }, HttpStatus.NOT_FOUND);
-});
+baseRouter.use(notFoundMiddleware);
 
 // create HTTP Server
 const server = http.createServer((req, res) => {
   // set default content type for all routes
-  res.setHeader('Content-Type', 'application/json');
+  res.setHeader(HttpHeader.CONTENT_TYPE, ContentType.JSON);
 
   // pass handler to baseRouter
   baseRouter(req, res, finalhandler(req, res));
@@ -161,57 +85,6 @@ server.listen(env.PORT, env.HOST, () => {
 });
 
 // graceful shutdown handling
-let isShuttingDown = false;
+registerGracefulShutdown(server);
 
-const shutdown = (signal: string, exitCode = 0) => {
-  if (isShuttingDown) return;
-  isShuttingDown = true;
-
-  logger.warn(`${signal} received, shutting down gracefully`);
-
-  const forceTimer = setTimeout(() => {
-    logger.error('Graceful shutdown timed out, force terminating');
-    process.exit(1);
-  }, 10_000);
-  forceTimer.unref();
-
-  server.close(() => {
-    void Promise.allSettled([pool.end(), closeRedis()])
-      .then(results => {
-        const [poolResult, redisResult] = results;
-
-        if (poolResult.status === 'fulfilled') {
-          logger.info('Database pool closed');
-        } else {
-          logger.error({ err: poolResult.reason }, 'Error closing database pool');
-        }
-
-        if (redisResult.status === 'fulfilled') {
-          logger.info('Redis connection closed');
-        } else {
-          logger.error({ err: redisResult.reason }, 'Error closing Redis connection');
-        }
-
-        process.exit(exitCode);
-      })
-      .catch(err => {
-        logger.error({ err }, 'Error during shutdown');
-        process.exit(1);
-      });
-  });
-};
-
-process.once('SIGINT', () => shutdown('SIGINT'));
-process.once('SIGTERM', () => shutdown('SIGTERM'));
-
-process.on('uncaughtException', err => {
-  logger.fatal({ err }, 'FATAL: Uncaught Exception');
-  shutdown('UNCAUGHT_EXCEPTION', 1);
-});
-
-process.on('unhandledRejection', reason => {
-  logger.fatal({ reason }, 'FATAL: Unhandled Rejection');
-  shutdown('UNHANDLED_REJECTION', 1);
-});
-
-export { server, baseRouter };
+export { baseRouter, server };

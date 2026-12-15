@@ -1,6 +1,6 @@
 import { HttpException } from './http.exception.js';
 import { createHttpExceptionBody } from '../utils/index.js';
-import { HttpStatus } from '../constants/index.js';
+import { ErrorMessage, HttpStatus } from '../constants/index.js';
 
 /**
  * Use to give bad request error on user request
@@ -9,7 +9,7 @@ import { HttpStatus } from '../constants/index.js';
  * @extends {HttpException}
  */
 export class BadRequestException extends HttpException {
-  constructor(message?: string | object, error = 'Bad Request') {
+  constructor(message?: string | object, error: string = ErrorMessage.BAD_REQUEST) {
     super(
       createHttpExceptionBody(message ?? error, error, HttpStatus.BAD_REQUEST),
       HttpStatus.BAD_REQUEST

@@ -1,7 +1,8 @@
 import { ExtendedRequest, NextFunctionInterface } from '../interfaces/index.js';
 import { ServerResponse } from 'http';
+import { ErrorMessage } from '../constants/index.js';
 import { HttpException } from '../exceptions/index.js';
-import { sendErrorResponse } from '../utils/index.js';
+import { getRequestContext, sanitizeUrlPath, sendErrorResponse } from '../utils/index.js';
 import { env } from '../config/env.js';
 import { logger } from './logger.js';
 
@@ -29,13 +30,13 @@ export function HandleHttpException(
   const message = payload?.message || error.message;
 
   let errorBody: { data?: unknown; message: string; [key: string]: unknown } = {
-    message: typeof message === 'string' ? message : 'Http Exception',
+    message: typeof message === 'string' ? message : ErrorMessage.HTTP_EXCEPTION,
   };
 
   if (typeof payload === 'object' && payload !== null) {
     errorBody = {
       ...payload,
-      message: typeof message === 'string' ? message : 'Http Exception',
+      message: typeof message === 'string' ? message : ErrorMessage.HTTP_EXCEPTION,
     };
   }
 
@@ -51,8 +52,8 @@ export function HandleHttpException(
     {
       err: error,
       method: req.method,
-      url: req.url,
-      reqId: req.id,
+      url: sanitizeUrlPath(req.url),
+      ...(getRequestContext()?.reqId ? {} : { reqId: req.id }),
     },
     `[HttpException] ${typeof message === 'object' ? JSON.stringify(message) : message}`
   );

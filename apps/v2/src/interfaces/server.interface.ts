@@ -1,5 +1,6 @@
 import { IncomingMessage, ServerResponse } from 'http';
 import { ParsedUrlQuery } from 'querystring';
+import { Session } from '@repo/auth-v2';
 
 /**
  * Interface for extended request object
@@ -15,6 +16,7 @@ export interface ExtendedRequest<Body = unknown> extends IncomingMessage {
   query?: ParsedUrlQuery;
   file?: unknown;
   user?: Record<string, unknown>;
+  auth?: Session;
   skip?: boolean;
   platform?: number;
   baseUrl?: string;
