@@ -6,6 +6,8 @@ import {
   InternalServerErrorException,
 } from '../exceptions/index.js';
 import { env } from '../config/env.js';
+import { ErrorMessage } from '../constants/index.js';
+import { getRequestContext, sanitizeUrlPath } from '../utils/index.js';
 import { logger } from './logger.js';
 
 export interface PostgresError extends Error {
@@ -29,11 +31,13 @@ export const isPostgresError = (err: unknown): err is PostgresError => {
 };
 
 /**
- * Builds a structured error payload containing both the human-readable text
- * and the underlying DB error message + details for local development/debugging.
+ * Builds a safe error payload: generic message in production, detailed diagnostics in dev/staging.
  */
 const buildDbErrorPayload = (textMessage: string, err: PostgresError) => {
   const isDev = env.NODE_ENV !== 'production';
+  if (!isDev) {
+    return { message: textMessage };
+  }
 
   const details = {
     code: err.code,
@@ -46,16 +50,11 @@ const buildDbErrorPayload = (textMessage: string, err: PostgresError) => {
     databaseError: err.message,
   };
 
-  // In local development, show both human text and the database error message / detail
-  const message = isDev
-    ? `${textMessage}: ${err.message}${err.detail ? ` (${err.detail})` : ''}`
-    : textMessage;
-
   return {
-    message,
+    message: `${textMessage}: ${err.message}${err.detail ? ` (${err.detail})` : ''}`,
     error: err.message,
-    data: isDev ? details : err.detail ? { detail: err.detail } : null,
-    ...(isDev && err.stack ? { stack: err.stack } : {}),
+    data: details,
+    ...(err.stack ? { stack: err.stack } : {}),
   };
 };
 
@@ -78,42 +77,40 @@ export function PostgresErrorHandler(
     return;
   }
 
+  const isDev = env.NODE_ENV !== 'production';
   logger.error(
     {
-      err,
+      ...(isDev ? { err, detail: err.detail, column: err.column } : {}),
       dbCode: err.code,
-      detail: err.detail,
       table: err.table,
-      column: err.column,
       constraint: err.constraint,
       method: req.method,
-      url: req.url,
-      reqId: req.id,
+      url: sanitizeUrlPath(req.url),
+      ...(getRequestContext()?.reqId ? {} : { reqId: req.id }),
     },
-    `[DatabaseError] PostgreSQL error [${err.code}]: ${err.message}`
+    isDev
+      ? `[DatabaseError] PostgreSQL error [${err.code}]: ${err.message}`
+      : `[DatabaseError] PostgreSQL error [${err.code}]`
   );
 
   // 1. Unique constraint violation (duplicate key)
   if (err.code === '23505') {
-    next(
-      new ConflictException(
-        buildDbErrorPayload('A record with this information already exists', err)
-      )
-    );
+    next(new ConflictException(buildDbErrorPayload(ErrorMessage.DB_DUPLICATE_RECORD, err)));
     return;
   }
 
   // 2. Foreign key violation
   if (err.code === '23503') {
-    next(new BadRequestException(buildDbErrorPayload('Referenced record does not exist', err)));
+    next(new BadRequestException(buildDbErrorPayload(ErrorMessage.DB_FOREIGN_KEY_VIOLATION, err)));
     return;
   }
 
   // 3. Not null violation
   if (err.code === '23502') {
-    const fieldMsg = err.column
-      ? `Required field "${err.column}" is missing`
-      : 'A required field is missing';
+    const fieldMsg =
+      isDev && err.column
+        ? `Required field "${err.column}" is missing`
+        : ErrorMessage.DB_REQUIRED_FIELD_MISSING;
     next(new BadRequestException(buildDbErrorPayload(fieldMsg, err)));
     return;
   }
@@ -121,27 +118,17 @@ export function PostgresErrorHandler(
   // 4. Check constraint violation
   if (err.code === '23514') {
     next(
-      new BadRequestException(
-        buildDbErrorPayload('Check constraint failed with invalid value', err)
-      )
+      new BadRequestException(buildDbErrorPayload(ErrorMessage.DB_CHECK_CONSTRAINT_FAILED, err))
     );
     return;
   }
 
   // 5. Invalid data format or type syntax (e.g. invalid UUID, invalid integer syntax)
   if (err.code === '22P02') {
-    next(
-      new BadRequestException(
-        buildDbErrorPayload('Invalid data format or type syntax provided', err)
-      )
-    );
+    next(new BadRequestException(buildDbErrorPayload(ErrorMessage.DB_INVALID_FORMAT, err)));
     return;
   }
 
   // 6. Fallback for other database errors (syntax, connection, schema drift, etc.)
-  next(
-    new InternalServerErrorException(
-      buildDbErrorPayload('A database error occurred during request processing', err)
-    )
-  );
+  next(new InternalServerErrorException(buildDbErrorPayload(ErrorMessage.DB_GENERIC_ERROR, err)));
 }

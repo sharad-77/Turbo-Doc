@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { ErrorMessage } from '../constants/index.js';
 
 export const signUpSchema = z.object({
   body: z
     .object({
-      email: z.string().email('Invalid email address'),
-      password: z.string().min(8, 'Password must be at least 8 characters long'),
-      name: z.string().min(2, 'Name must be at least 2 characters long'),
+      email: z.string().email(ErrorMessage.INVALID_EMAIL),
+      password: z.string().min(8, ErrorMessage.PASSWORD_MIN_LENGTH),
+      name: z.string().min(2, ErrorMessage.NAME_MIN_LENGTH),
       phoneNumber: z.string().optional(),
     })
     .passthrough(),
@@ -14,44 +15,44 @@ export const signUpSchema = z.object({
 export const signInEmailSchema = z.object({
   body: z
     .object({
-      email: z.string().email('Invalid email address'),
-      password: z.string().min(1, 'Password is required'),
+      email: z.string().email(ErrorMessage.INVALID_EMAIL),
+      password: z.string().min(1, ErrorMessage.PASSWORD_REQUIRED),
     })
     .passthrough(),
 });
 
 export const forgetPasswordSchema = z.object({
   body: z.object({
-    email: z.string().email('Invalid email address'),
-    redirectTo: z.string().url('Invalid redirect URL').optional(),
+    email: z.string().email(ErrorMessage.INVALID_EMAIL),
+    redirectTo: z.string().url(ErrorMessage.INVALID_REDIRECT_URL).optional(),
   }),
 });
 
 export const resetPasswordSchema = z.object({
   body: z.object({
-    newPassword: z.string().min(8, 'New password must be at least 8 characters long'),
-    token: z.string().min(1, 'Reset token is required'),
+    newPassword: z.string().min(8, ErrorMessage.NEW_PASSWORD_MIN_LENGTH),
+    token: z.string().min(1, ErrorMessage.RESET_TOKEN_REQUIRED),
   }),
 });
 
 export const changePasswordSchema = z.object({
   body: z.object({
-    currentPassword: z.string().min(1, 'Current password is required'),
-    newPassword: z.string().min(8, 'New password must be at least 8 characters long'),
+    currentPassword: z.string().min(1, ErrorMessage.CURRENT_PASSWORD_REQUIRED),
+    newPassword: z.string().min(8, ErrorMessage.NEW_PASSWORD_MIN_LENGTH),
     revokeOtherSessions: z.boolean().optional(),
   }),
 });
 
 export const sendVerificationEmailSchema = z.object({
   body: z.object({
-    email: z.string().email('Invalid email address'),
+    email: z.string().email(ErrorMessage.INVALID_EMAIL),
   }),
 });
 
 export const verifyEmailSchema = z.object({
   query: z
     .object({
-      token: z.string().min(1, 'Verification token is required').optional(),
+      token: z.string().min(1, ErrorMessage.VERIFICATION_TOKEN_REQUIRED).optional(),
     })
     .optional(),
 });

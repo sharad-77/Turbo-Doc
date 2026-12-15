@@ -1,6 +1,6 @@
 import { HttpException } from './http.exception.js';
 import { createHttpExceptionBody } from '../utils/index.js';
-import { HttpStatus } from '../constants/index.js';
+import { ErrorMessage, HttpStatus } from '../constants/index.js';
 
 /**
  * Use to give large entity error on user request
@@ -9,7 +9,7 @@ import { HttpStatus } from '../constants/index.js';
  * @extends {HttpException}
  */
 export class LargeRequestException extends HttpException {
-  constructor(message?: string | object, error = 'Entity Too Large') {
+  constructor(message?: string | object, error: string = ErrorMessage.ENTITY_TOO_LARGE) {
     super(
       createHttpExceptionBody(message ?? error, error, HttpStatus.PAYLOAD_TOO_LARGE),
       HttpStatus.PAYLOAD_TOO_LARGE

@@ -1,8 +1,8 @@
 import { ZodError } from 'zod';
 import { ServerResponse } from 'http';
 import { ExtendedRequest, NextFunctionInterface } from '../interfaces/index.js';
-import { HttpStatus } from '../constants/index.js';
-import { sendErrorResponse } from '../utils/index.js';
+import { ErrorMessage, HttpStatus } from '../constants/index.js';
+import { getRequestContext, sanitizeUrlPath, sendErrorResponse } from '../utils/index.js';
 import { logger } from './logger.js';
 import { env } from '../config/env.js';
 
@@ -33,7 +33,7 @@ export function ZodErrorHandler(
   }));
 
   const errorBody: { message: string; data?: unknown; stack?: string } = {
-    message: 'Validation failed',
+    message: ErrorMessage.VALIDATION_FAILED,
     data: issues,
   };
 
@@ -46,8 +46,8 @@ export function ZodErrorHandler(
       err: error,
       issues,
       method: req.method,
-      url: req.url,
-      reqId: req.id,
+      url: sanitizeUrlPath(req.url),
+      ...(getRequestContext()?.reqId ? {} : { reqId: req.id }),
     },
     '[ZodValidationError] Request validation failed'
   );
