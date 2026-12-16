@@ -27,3 +27,35 @@ export const closePool = async () => {
     console.error('Error closing database pool', err);
   }
 };
+
+export async function pingDatabase(timeoutMs = 2000): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const boundedMs = Number.isFinite(timeoutMs) ? Math.max(100, Math.floor(timeoutMs)) : 2000;
+
+  try {
+    return await Promise.race([
+      (async () => {
+        const client = await pool.connect();
+        try {
+          await client.query('BEGIN');
+          await client.query(`SET LOCAL statement_timeout = ${boundedMs}`);
+          await client.query('SELECT 1');
+          await client.query('COMMIT');
+          return true;
+        } catch (err) {
+          await client.query('ROLLBACK').catch(() => {});
+          throw err;
+        } finally {
+          client.release();
+        }
+      })(),
+      new Promise<false>(resolve => {
+        timer = setTimeout(() => resolve(false), boundedMs);
+      }),
+    ]);
+  } catch {
+    return false;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}

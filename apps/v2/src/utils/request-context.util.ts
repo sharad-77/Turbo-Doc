@@ -1,6 +1,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { IncomingMessage } from 'node:http';
+import type { IncomingMessage } from 'node:http';
 import { HttpHeader } from '../constants/index.js';
+
+const HEALTH_CHECK_PATHS = new Set(['/health', '/health/live', '/health/ready', '/api/v2/health']);
 
 export interface RequestContext {
   reqId?: string;
@@ -50,4 +52,10 @@ export function sanitizeUrlPath(rawUrl?: string): string | undefined {
   if (!rawUrl) return rawUrl;
   const queryIndex = rawUrl.indexOf('?');
   return queryIndex === -1 ? rawUrl : rawUrl.slice(0, queryIndex);
+}
+
+/** Returns true for liveness/readiness/health endpoints excluded from noisy logs and spans. */
+export function isHealthCheckPath(rawUrl?: string): boolean {
+  const path = sanitizeUrlPath(rawUrl);
+  return path ? HEALTH_CHECK_PATHS.has(path) : false;
 }

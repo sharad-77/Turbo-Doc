@@ -4,7 +4,8 @@
 
 ```text
 apps/v2/src/
-  index.ts                                  # API entrypoint (dotenv, logger wiring, baseRouter, server.listen, graceful shutdown)
+  index.ts                                  # API entrypoint (dotenv, telemetry, logger wiring, baseRouter, server.listen, graceful shutdown)
+  telemetry.ts                              # Bounded OpenTelemetry SDK & OTLP trace/metric setup
   cors.ts                                   # CORS configuration options
   config/
     env.ts                                  # Zod environment schema and validation
@@ -19,6 +20,7 @@ apps/v2/src/
   controllers/
     index.ts
     auth.controller.ts                      # HTTP adapter handlers (plain object/functions)
+    health.controller.ts                    # /health, /health/live, and bounded /health/ready handlers
   db/
     queries/                                # SQL schema / DDL files
   exceptions/
