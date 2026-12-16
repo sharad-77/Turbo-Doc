@@ -1,16 +1,10 @@
-import { ServerResponse } from 'http';
 import Router from 'router';
-import { ResponseMessage } from '../constants/index.js';
-import { ExtendedRequest } from '../interfaces/index.js';
-import { sendSuccessResponse } from '../utils/index.js';
+import { healthController } from '../controllers/index.js';
 
 const healthRouter = Router();
 
-healthRouter.get('/health', (_req: ExtendedRequest, res: ServerResponse) => {
-  sendSuccessResponse(res, {
-    data: { status: 'ok', uptime: process.uptime() },
-    message: ResponseMessage.HEALTH_CHECK_OK,
-  });
-});
+healthRouter.get('/health', healthController.health);
+healthRouter.get('/health/live', healthController.live);
+healthRouter.get('/health/ready', healthController.ready);
 
 export { healthRouter };

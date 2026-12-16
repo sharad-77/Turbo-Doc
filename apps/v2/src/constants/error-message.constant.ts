@@ -34,4 +34,7 @@ export const ErrorMessage = {
   NAME_MIN_LENGTH: 'Name must be at least 2 characters long',
   RESET_TOKEN_REQUIRED: 'Reset token is required',
   VERIFICATION_TOKEN_REQUIRED: 'Verification token is required',
+
+  // Services messages
+  SERVICE_UNAVAILABLE: 'Service unavailable',
 } as const;

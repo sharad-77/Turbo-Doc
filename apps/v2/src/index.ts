@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import './telemetry.js';
 import http from 'http';
 import bodyParser from 'body-parser';
 import cors from 'cors';

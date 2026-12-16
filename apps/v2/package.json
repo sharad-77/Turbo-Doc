@@ -17,6 +17,17 @@
     "start:local": "node --env-file=.env.staging dist/index.js"
   },
   "dependencies": {
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.302.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.302.0",
+    "@opentelemetry/instrumentation-http": "^0.302.0",
+    "@opentelemetry/instrumentation-ioredis": "^0.74.1",
+    "@opentelemetry/instrumentation-pg": "^0.79.1",
+    "@opentelemetry/resources": "^3.1.2",
+    "@opentelemetry/sdk-metrics": "^3.1.2",
+    "@opentelemetry/sdk-node": "^0.302.0",
+    "@opentelemetry/sdk-trace": "^3.1.2",
+    "@opentelemetry/semantic-conventions": "^1.45.0",
     "@repo/auth-v2": "workspace:*",
     "@repo/database-v2": "workspace:*",
     "@repo/redis": "workspace:*",

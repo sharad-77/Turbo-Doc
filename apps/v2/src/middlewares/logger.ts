@@ -1,10 +1,11 @@
+import { isSpanContextValid, trace } from '@opentelemetry/api';
 import crypto from 'node:crypto';
 import { IncomingMessage, ServerResponse } from 'node:http';
 import pino from 'pino';
 import { pinoHttp, stdSerializers } from 'pino-http';
 import { env } from '../config/env.js';
 import { HttpHeader } from '../constants/index.js';
-import { getRequestContext, sanitizeUrlPath } from '../utils/index.js';
+import { getRequestContext, isHealthCheckPath, sanitizeUrlPath } from '../utils/index.js';
 
 const SENSITIVE_FIELDS = [
   'password',
@@ -35,11 +36,18 @@ export const logger = pino({
   base: { service: 'turbo-doc-api' },
   mixin: () => {
     const store = getRequestContext();
-    if (!store) return {};
+    const spanContext = trace.getActiveSpan()?.spanContext();
+    const hasValidSpan = spanContext ? isSpanContextValid(spanContext) : false;
+
+    if (!store && !hasValidSpan) return {};
+
     return {
-      ...(store.reqId ? { reqId: store.reqId } : {}),
-      ...(store.userId ? { userId: store.userId } : {}),
-      ...(store.ip ? { ip: store.ip } : {}),
+      ...(store?.reqId ? { reqId: store.reqId } : {}),
+      ...(store?.userId ? { userId: store.userId } : {}),
+      ...(store?.ip ? { ip: store.ip } : {}),
+      ...(hasValidSpan && spanContext
+        ? { traceId: spanContext.traceId, spanId: spanContext.spanId }
+        : {}),
     };
   },
   redact: {
@@ -86,10 +94,7 @@ export const httpLogger = pinoHttp({
     return 'info';
   },
   autoLogging: {
-    ignore: (req: IncomingMessage) => {
-      const path = sanitizeUrlPath(req.url);
-      return path === '/health' || path === '/api/v2/health';
-    },
+    ignore: (req: IncomingMessage) => isHealthCheckPath(req.url),
   },
 });
 

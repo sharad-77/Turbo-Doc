@@ -2,6 +2,13 @@ import http from 'http';
 import { pool } from '@repo/database-v2';
 import { closeRedis } from '@repo/redis';
 import { flushLoggerAndExit, logger } from '../middlewares/index.js';
+import { shutdownTelemetry } from '../telemetry.js';
+
+let draining = false;
+
+export function isServerShuttingDown(): boolean {
+  return draining;
+}
 
 export function registerGracefulShutdown(server: http.Server): void {
   let isShuttingDown = false;
@@ -9,6 +16,7 @@ export function registerGracefulShutdown(server: http.Server): void {
   const shutdown = (signal: string, exitCode = 0) => {
     if (isShuttingDown) return;
     isShuttingDown = true;
+    draining = true;
 
     logger.warn(`${signal} received, shutting down gracefully`);
 
@@ -19,9 +27,9 @@ export function registerGracefulShutdown(server: http.Server): void {
     forceTimer.unref();
 
     server.close(() => {
-      void Promise.allSettled([pool.end(), closeRedis()])
+      void Promise.allSettled([pool.end(), closeRedis(), shutdownTelemetry()])
         .then(results => {
-          const [poolResult, redisResult] = results;
+          const [poolResult, redisResult, telemetryResult] = results;
 
           if (poolResult.status === 'fulfilled') {
             logger.info('Database pool closed');
@@ -33,6 +41,10 @@ export function registerGracefulShutdown(server: http.Server): void {
             logger.info('Redis connection closed');
           } else {
             logger.error({ err: redisResult.reason }, 'Error closing Redis connection');
+          }
+
+          if (telemetryResult.status === 'rejected') {
+            logger.error({ err: telemetryResult.reason }, 'Error shutting down telemetry');
           }
 
           clearTimeout(forceTimer);

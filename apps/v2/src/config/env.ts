@@ -17,6 +17,14 @@ const envSchema = z.object({
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().optional(),
   COOKIE_DOMAIN: z.string().optional(),
+  OTEL_ENABLED: z
+    .enum(['true', 'false'])
+    .optional()
+    .default('false')
+    .transform(val => val === 'true'),
+  OTEL_EXPORTER_OTLP_ENDPOINT: z.string().default('http://localhost:4318'),
+  OTEL_SERVICE_NAME: z.string().default('turbo-doc-api'),
+  OTEL_TRACES_SAMPLER_RATIO: z.coerce.number().min(0).max(1).default(1),
 });
 
 export const env = envSchema.parse(process.env);

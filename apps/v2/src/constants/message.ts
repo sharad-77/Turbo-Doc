@@ -4,4 +4,6 @@ export const ResponseMessage = {
   RECORD_UPDATED: 'Record updated successfully!',
   RECORD_DELETED: 'Record deleted successfully!',
   HEALTH_CHECK_OK: 'Health check OK',
+  READINESS_OK: 'Readiness check OK',
+  LIVENESS_OK: 'Liveness check OK',
 } as const;
